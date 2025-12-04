@@ -1,0 +1,6 @@
+Django>=4.2,<5.0
+amadeus>=8.0.0
+python-dotenv>=1.0.0
+
+# Django sudah yang 4.2, framework done
+# Amadeus integrated, mantap

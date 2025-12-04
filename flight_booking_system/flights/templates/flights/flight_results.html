@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0fdff 0%, #ff9595 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        .search-summary {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .search-summary p {
+            margin: 5px 0;
+        }
+        
+        .search-summary strong {
+            color: #ff8282;
+            font-weight: 600;
+        }
+        
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #ff8282;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 15px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .back-button:hover {
+            background:#ff8282;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .flight-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .flight-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            border-color: #ff8282;
+        }
+        
+        .flight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .airline-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .airline-code {
+            background: linear-gradient(135deg, #e0fdff 0%, #ff9595 100%);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+        
+        .flight-number {
+            font-size: 13px;
+            color: #ff8282;
+            font-weight: 600;
+        }
+        
+        .price-section {
+            text-align: right;
+        }
+        
+        .price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #31e43f;
+            line-height: 1;
+        }
+        
+        .currency {
+            font-size: 16px;
+            color: #999;
+            margin-left: 5px;
+        }
+        
+        .price-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .itinerary {
+            margin-bottom: 20px;
+        }
+        
+        .itinerary-header {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .itinerary-badge {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .segment {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 3px solid #ff8282;
+        }
+        
+        .segment-time {
+            flex: 1;
+        }
+        
+        .time {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .airport {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .segment-arrow {
+            flex: 0 0 120px;
+            text-align: center;
+            color: #999;
+            position: relative;
+            padding: 0 20px;
+        }
+        
+        .segment-arrow::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: #ddd;
+            transform: translateY(-50%);
+        }
+        
+        .segment-arrow::after {
+            content: '✈';
+            position: relative;
+            z-index: 1;
+            background: #f9fafb;
+            padding: 0 12px;
+            font-size: 18px;
+        }
+        
+        .duration {
+            font-size: 11px;
+            color: #999;
+            text-align: center;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        
+        .book-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ffcece 0%, #ff8282 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .book-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(234, 102, 102, 0.4);
+        }
+        
+        .book-button:active {
+            transform: translateY(0);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .no-results-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .no-results h2 {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .no-results p {
+            color: #999;
+            margin-bottom: 25px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #ff8282;
+            font-size: 18px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 0;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .flight-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .price-section {
+                text-align: left;
+                width: 100%;
+            }
+            
+            .segment {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px 15px;
+            }
+            
+            .segment-arrow {
+                transform: rotate(90deg);
+                margin: 15px 0;
+                flex: 0 0 60px;
+            }
+            
+            .segment-time {
+                width: 100%;
+            }
+            
+            .price {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✈️ Available Flights</h1>
+            <div class="search-summary">
+                <p>
+                    <strong>{{ search_params.origin }}</strong> → 
+                    <strong>{{ search_params.destination }}</strong>
+                </p>
+                <p>
+                    Departure: {{ search_params.departure_date }} | 
+                    Passengers: {{ search_params.adults }}
+                    {% if search_params.return_date %}
+                    | Return: {{ search_params.return_date }}
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'search_flight' %}" class="back-button">← New Search</a>
+        </div>
+        
+        {% if flights %}
+            {% for flight in flights %}
+            <div class="flight-card">
+                <div class="flight-header">
+                    <div class="airline-info">
+                        <span class="airline-code">{{ flight.itineraries.0.segments.0.carrier_code }}</span>
+                        <div>
+                            <div class="flight-number">Flight {{ flight.itineraries.0.segments.0.flight_number }}</div>
+                        </div>
+                    </div>
+                    <div class="price-section">
+                        <div class="price">
+                            {{ flight.price }}<span class="currency">{{ flight.currency }}</span>
+                        </div>
+                        <div class="price-label">Total Price</div>
+                    </div>
+                </div>
+                
+                {% for itinerary in flight.itineraries %}
+                <div class="itinerary">
+                    <div class="itinerary-header">
+                        <span>
+                            {% if forloop.first %}
+                                🛫 Outbound Flight
+                            {% else %}
+                                🛬 Return Flight
+                            {% endif %}
+                        </span>
+                        <span class="itinerary-badge">{{ itinerary.duration }}</span>
+                    </div>
+                    
+                    {% for segment in itinerary.segments %}
+                    <div class="segment">
+                        <div class="segment-time">
+                            <div class="time">{{ segment.departure.time|slice:":16"|slice:"11:" }}</div>
+                            <div class="airport">{{ segment.departure.airport }}</div>
+                        </div>
+                        
+                        <div class="segment-arrow">
+                            <div class="duration">{{ segment.duration }}</div>
+                        </div>
+                        
+                        <div class="segment-time">
+                            <div class="time">{{ segment.arrival.time|slice:":16"|slice:"11:" }}</div>
+                            <div class="airport">{{ segment.arrival.airport }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                
+                <form action="{% url 'flight_booking' flight.id %}" method="GET">
+                    <button type="submit" class="book-button">Book This Flight →</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-results">
+                <div class="no-results-icon">✈️</div>
+                <h2>No flights found</h2>
+                <p>We couldn't find any flights matching your search criteria.</p>
+                <p>Please try different dates or destinations.</p>
+                <a href="{% url 'search_flight' %}" class="back-button">← Back to Search</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

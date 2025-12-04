@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0fdff 0%, #ff9595 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 30px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .flight-summary {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #ff8282;
+        }
+        
+        .flight-summary h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #555;
+        }
+        
+        .summary-label {
+            font-weight: 500;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+        }
+        
+        .form-section h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .required {
+            color: #b4291a;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #ff8282;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .info-box {
+            background: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .info-box p {
+            color: #555;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ffcece 0%, #ff8282 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #555;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .terms {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        
+        .terms label {
+            display: flex;
+            align-items: start;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        
+        .terms input[type="checkbox"] {
+            margin-right: 10px;
+            margin-top: 3px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 20px auto;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✈️ Complete Your Booking</h1>
+        <p class="subtitle">Almost there! Please fill in your details</p>
+        
+        <div class="flight-summary">
+            <h3>Flight Summary</h3>
+            <div class="summary-row">
+                <span class="summary-label">Route:</span>
+                <span>{{ search_params.origin }} → {{ search_params.destination }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Departure:</span>
+                <span>{{ search_params.departure_date }}</span>
+            </div>
+            {% if search_params.return_date %}
+            <div class="summary-row">
+                <span class="summary-label">Return:</span>
+                <span>{{ search_params.return_date }}</span>
+            </div>
+            {% endif %}
+            <div class="summary-row">
+                <span class="summary-label">Passengers:</span>
+                <span>{{ search_params.adults }} Adult(s)</span>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <p><strong>Important:</strong></p>
+            <p>• Passenger name must match the name on passport/ID exactly</p>
+            <p>• Passport must be valid for at least 6 months from travel date</p>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h2>Passenger Information</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">First Name <span class="required">*</span></label>
+                        <input type="text" id="first_name" name="first_name" required placeholder="As on passport">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="last_name">Last Name <span class="required">*</span></label>
+                        <input type="text" id="last_name" name="last_name" required placeholder="As on passport">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="passport_number">Passport Number <span class="required">*</span></label>
+                    <input type="text" id="passport_number" name="passport_number" required placeholder="e.g., A12345678">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nationality">Nationality <span class="required">*</span></label>
+                        <input type="text" id="nationality" name="nationality" required placeholder="e.g., Indonesia">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date_of_birth">Date of Birth <span class="required">*</span></label>
+                        <input type="text" id="date_of_birth" name="date_of_birth" required placeholder="DD/MM/YYYY">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Contact Information</h2>
+                
+                <div class="form-group">
+                    <label for="email">Email Address <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" required placeholder="your.email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone Number <span class="required">*</span></label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+62 812-3456-7890">
+                </div>
+            </div>
+            
+            <div class="terms">
+                <label>
+                    <input type="checkbox" required>
+                    <span>I agree to the terms and conditions and confirm that all information provided is accurate <span class="required">*</span></span>
+                </label>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="btn-secondary" onclick="history.back()">← Back</button>
+                <button type="submit" class="btn-primary">Confirm Booking →</button>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        document.getElementById('phone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.startsWith('62')) {
+                value = value.substring(2);
+            }
+            if (value.length > 0) {
+                e.target.value = '+62 ' + value;
+            }
+        });
+
+        document.getElementById('passport_number').addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+    </script>
+</body>
+</html>
